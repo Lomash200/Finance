@@ -1,0 +1,907 @@
+{
+  "info": {
+    "name": "Zorvyn Finance Backend API",
+    "description": "Complete API collection for Finance Data Processing and Access Control Backend.\n\n## Setup\n1. Run the Spring Boot app\n2. Import this collection in Postman\n3. Start with **Login as Admin** — token auto-saves\n4. Test all APIs in order\n\n## Default Users\n- admin@zorvyn.com / admin123\n- analyst@zorvyn.com / analyst123\n- viewer@zorvyn.com / viewer123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "analystToken", "value": "", "type": "string" },
+    { "key": "viewerToken", "value": "", "type": "string" },
+    { "key": "transactionId", "value": "1", "type": "string" },
+    { "key": "userId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"testuser@zorvyn.com\",\n  \"password\": \"test1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                "pm.test('Success true', () => pm.expect(pm.response.json().success).to.be.true);",
+                "pm.test('Token received', () => pm.expect(pm.response.json().data.token).to.be.a('string'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as Admin ✅",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@zorvyn.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Login successful', () => pm.expect(pm.response.json().success).to.be.true);",
+                "const token = pm.response.json().data.token;",
+                "pm.collectionVariables.set('adminToken', token);",
+                "pm.test('Admin token saved', () => pm.expect(token).to.be.a('string'));",
+                "console.log('Admin token saved ✅');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as Analyst ✅",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"analyst@zorvyn.com\",\n  \"password\": \"analyst123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "const token = pm.response.json().data.token;",
+                "pm.collectionVariables.set('analystToken', token);",
+                "console.log('Analyst token saved ✅');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as Viewer ✅",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"viewer@zorvyn.com\",\n  \"password\": \"viewer123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "const token = pm.response.json().data.token;",
+                "pm.collectionVariables.set('viewerToken', token);",
+                "console.log('Viewer token saved ✅');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login - Wrong Password ❌",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@zorvyn.com\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.be.false);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login - Invalid Email Format ❌",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                "pm.test('Validation error', () => pm.expect(pm.response.json().message).to.equal('Validation failed'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Register - Duplicate Email ❌",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Another Admin\",\n  \"email\": \"admin@zorvyn.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                "pm.test('Duplicate error message', () => pm.expect(pm.response.json().success).to.be.false);"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "💸 Transactions",
+      "item": [
+        {
+          "name": "Create Transaction - Salary (ADMIN) ✅",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 75000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Salary\",\n  \"date\": \"2025-03-01\",\n  \"description\": \"Monthly salary - March 2025\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                "pm.test('Transaction created', () => pm.expect(pm.response.json().success).to.be.true);",
+                "const id = pm.response.json().data.id;",
+                "pm.collectionVariables.set('transactionId', id);",
+                "console.log('Transaction ID saved:', id);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Create Transaction - Rent Expense (ADMIN) ✅",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 15000.00,\n  \"type\": \"EXPENSE\",\n  \"category\": \"Rent\",\n  \"date\": \"2025-03-05\",\n  \"description\": \"Monthly office rent\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+          }]
+        },
+        {
+          "name": "Create Transaction - Freelance Income (ADMIN) ✅",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 25000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Freelance\",\n  \"date\": \"2025-03-10\",\n  \"description\": \"Web development project payment\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+          }]
+        },
+        {
+          "name": "Create Transaction - Groceries Expense (ADMIN) ✅",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 3500.00,\n  \"type\": \"EXPENSE\",\n  \"category\": \"Groceries\",\n  \"date\": \"2025-03-12\",\n  \"description\": \"Weekly groceries\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+          }]
+        },
+        {
+          "name": "Create Transaction - Feb Salary (ADMIN) ✅",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 75000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Salary\",\n  \"date\": \"2025-02-01\",\n  \"description\": \"Monthly salary - February 2025\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+          }]
+        },
+        {
+          "name": "Get All Transactions (ALL roles) ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Returns page of transactions', () => {",
+                "  const data = pm.response.json().data;",
+                "  pm.expect(data.content).to.be.an('array');",
+                "  pm.expect(data.totalElements).to.be.above(0);",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get All Transactions - With Pagination ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?page=0&size=2",
+              "host": ["{{baseUrl}}"], "path": ["api","transactions"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "2" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Page size is 2', () => pm.expect(pm.response.json().data.content.length).to.be.at.most(2));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Filter by Type - INCOME ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?type=INCOME",
+              "host": ["{{baseUrl}}"], "path": ["api","transactions"],
+              "query": [{ "key": "type", "value": "INCOME" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('All results are INCOME', () => {",
+                "  pm.response.json().data.content.forEach(t => {",
+                "    pm.expect(t.type).to.equal('INCOME');",
+                "  });",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Filter by Type - EXPENSE ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?type=EXPENSE",
+              "host": ["{{baseUrl}}"], "path": ["api","transactions"],
+              "query": [{ "key": "type", "value": "EXPENSE" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('All results are EXPENSE', () => {",
+                "  pm.response.json().data.content.forEach(t => {",
+                "    pm.expect(t.type).to.equal('EXPENSE');",
+                "  });",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Filter by Category - Salary ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?category=Salary",
+              "host": ["{{baseUrl}}"], "path": ["api","transactions"],
+              "query": [{ "key": "category", "value": "Salary" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "Filter by Date Range ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?from=2025-03-01&to=2025-03-31",
+              "host": ["{{baseUrl}}"], "path": ["api","transactions"],
+              "query": [
+                { "key": "from", "value": "2025-03-01" },
+                { "key": "to", "value": "2025-03-31" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "Filter - Type + Category + Date ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?type=INCOME&category=Salary&from=2025-01-01&to=2025-12-31",
+              "host": ["{{baseUrl}}"], "path": ["api","transactions"],
+              "query": [
+                { "key": "type", "value": "INCOME" },
+                { "key": "category", "value": "Salary" },
+                { "key": "from", "value": "2025-01-01" },
+                { "key": "to", "value": "2025-12-31" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "Get Transaction by ID ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transactions/{{transactionId}}", "host": ["{{baseUrl}}"], "path": ["api","transactions","{{transactionId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Has transaction data', () => pm.expect(pm.response.json().data.id).to.exist);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Transaction - Not Found ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transactions/99999", "host": ["{{baseUrl}}"], "path": ["api","transactions","99999"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                "pm.test('Error message present', () => pm.expect(pm.response.json().success).to.be.false);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Update Transaction (ADMIN) ✅",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 80000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Salary\",\n  \"date\": \"2025-03-01\",\n  \"description\": \"Updated salary - increment applied\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions/{{transactionId}}", "host": ["{{baseUrl}}"], "path": ["api","transactions","{{transactionId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Amount updated', () => pm.expect(pm.response.json().data.amount).to.equal(80000));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Create Transaction - Viewer Forbidden ❌",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{viewerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2025-03-01\",\n  \"description\": \"Should be blocked\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                "pm.test('Access denied', () => pm.expect(pm.response.json().success).to.be.false);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Create Transaction - Analyst Forbidden ❌",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{analystToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000.00,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2025-03-01\",\n  \"description\": \"Should be blocked\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": ["pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"]
+            }
+          }]
+        },
+        {
+          "name": "Create Transaction - Invalid Amount ❌",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": -500,\n  \"type\": \"INCOME\",\n  \"category\": \"Test\",\n  \"date\": \"2025-03-01\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] }
+          }]
+        },
+        {
+          "name": "Create Transaction - Missing Fields ❌",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"INCOME\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400 Validation Error', () => pm.response.to.have.status(400));",
+                "pm.test('Validation failed message', () => pm.expect(pm.response.json().message).to.equal('Validation failed'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "No Token - Unauthorized ❌",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/transactions", "host": ["{{baseUrl}}"], "path": ["api","transactions"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));"] }
+          }]
+        },
+        {
+          "name": "Delete Transaction (ADMIN - Soft Delete) ✅",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transactions/{{transactionId}}", "host": ["{{baseUrl}}"], "path": ["api","transactions","{{transactionId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Deleted message', () => pm.expect(pm.response.json().message).to.include('deleted'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Deleted Transaction - Not Found ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transactions/{{transactionId}}", "host": ["{{baseUrl}}"], "path": ["api","transactions","{{transactionId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 404 - soft deleted', () => pm.response.to.have.status(404));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Summary - Admin ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/summary", "host": ["{{baseUrl}}"], "path": ["api","dashboard","summary"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Has income/expense/balance', () => {",
+                "  const d = pm.response.json().data;",
+                "  pm.expect(d.totalIncome).to.exist;",
+                "  pm.expect(d.totalExpenses).to.exist;",
+                "  pm.expect(d.netBalance).to.exist;",
+                "  pm.expect(d.recentTransactions).to.be.an('array');",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Summary - Viewer ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/summary", "host": ["{{baseUrl}}"], "path": ["api","dashboard","summary"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200 - Viewer can see summary', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "Category Totals - All Roles ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/category-totals", "host": ["{{baseUrl}}"], "path": ["api","dashboard","category-totals"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Category map returned', () => pm.expect(pm.response.json().data).to.be.an('object'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Monthly Trends - Analyst ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{analystToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/trends", "host": ["{{baseUrl}}"], "path": ["api","dashboard","trends"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Trends array returned', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Monthly Trends - Admin ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/trends", "host": ["{{baseUrl}}"], "path": ["api","dashboard","trends"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "Monthly Trends - Viewer Forbidden ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/trends", "host": ["{{baseUrl}}"], "path": ["api","dashboard","trends"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 403 - Viewer blocked', () => pm.response.to.have.status(403));"] }
+          }]
+        },
+        {
+          "name": "Insights - Analyst ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{analystToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/insights", "host": ["{{baseUrl}}"], "path": ["api","dashboard","insights"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Has savings rate', () => pm.expect(pm.response.json().data.savingsRate).to.exist);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Insights - Viewer Forbidden ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/insights", "host": ["{{baseUrl}}"], "path": ["api","dashboard","insights"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 403 - Viewer blocked', () => pm.response.to.have.status(403));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "👤 User Management",
+      "item": [
+        {
+          "name": "Get All Users (ADMIN) ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Returns user list', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+                "const users = pm.response.json().data;",
+                "if (users.length > 0) pm.collectionVariables.set('userId', users[users.length - 1].id);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get User by ID (ADMIN) ✅",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "Update User Role to ANALYST (ADMIN) ✅",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ANALYST\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/role", "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","role"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Role updated to ANALYST', () => pm.expect(pm.response.json().data.role).to.equal('ANALYST'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Deactivate User (ADMIN) ✅",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","status"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('User deactivated', () => pm.expect(pm.response.json().data.active).to.be.false);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Reactivate User (ADMIN) ✅",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","status"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('User reactivated', () => pm.expect(pm.response.json().data.active).to.be.true);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Users - Viewer Forbidden ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{viewerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 403 - Viewer blocked', () => pm.response.to.have.status(403));"] }
+          }]
+        },
+        {
+          "name": "Get Users - Analyst Forbidden ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{analystToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 403 - Analyst blocked', () => pm.response.to.have.status(403));"] }
+          }]
+        },
+        {
+          "name": "Get User - Not Found ❌",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users/99999", "host": ["{{baseUrl}}"], "path": ["api","users","99999"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"] }
+          }]
+        },
+        {
+          "name": "Delete User (ADMIN) ✅",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    }
+  ]
+}
